@@ -7,7 +7,7 @@ const TYPES={
   zwemmen:{l:"Zwemmen",i:"🏊",c:"#0891B2",bg:"#ECFEFF",on:true},
   kickboksen:{l:"Kickboksen",i:"🥊",c:"#DC2626",bg:"#FEF2F2",on:true},
   pilates:{l:"Reformer Pilates",i:"🤸",c:"#7C3AED",bg:"#F5F3FF",on:false},
-  yoga:{l:"Yin Yoga",i:"🧘",c:"#059669",bg:"#ECFDF5",on:false},
+  yoga:{l:"Yin/Aerial Yoga",i:"🧘",c:"#059669",bg:"#ECFDF5",on:false},
   hardlopen:{l:"Hardlopen",i:"🏃",c:"#D97706",bg:"#FFFBEB",on:false},
   wellness:{l:"Wellness",i:"🧖",c:"#DB2777",bg:"#FDF2F8",on:false},
   fitness:{l:"Fitness",i:"💪",c:"#EA580C",bg:"#FFF7ED",on:false},
@@ -60,12 +60,22 @@ const SEED=[
   {id:"gymlokaal",n:"Het Gymlokaal Noord",a:"Grasweg 53A",ar:"Noord",b:12,c:8,km:4,u:true,un:"Classic (niet Essential)",
    acts:[{t:"kickboksen",sl:[{d:1,s:"18:30",e:"19:30",sub:"Kickboksen"},{d:3,s:"18:30",e:"19:30",sub:"Kickboksen"},{d:5,s:"17:30",e:"18:30",sub:"Kickboksen"},{d:6,s:"10:00",e:"11:00",sub:"Kickboksen"}]}]},
   // YIN YOGA only
-  {id:"haven",n:"HAVEN Hot Yoga",a:"Amsterdam Noord",ar:"Noord",b:8,c:5,km:3,u:true,un:"Essential/Classic",
-   acts:[{t:"yoga",sl:[...[1,3].map(d=>({d,s:"19:30",e:"20:30",sub:"Yin Yoga"})),{d:0,s:"11:00",e:"12:00",sub:"Yin Yoga"}]}]},
-  {id:"ll-yoga",n:"L&L Yoga & Pilates",a:"Noord",ar:"Noord",b:5,c:3,km:1.5,u:true,un:"Classic 4x/mnd",
-   acts:[{t:"yoga",sl:[{d:1,s:"19:00",e:"20:15",sub:"Yin Yoga"}]}]},
-  {id:"stretch-fold",n:"Stretch & Fold",a:"Papaverhof 71",ar:"Noord",b:7,c:5,km:2.5,u:true,un:"Essential/Classic",
-   acts:[{t:"yoga",sl:[...[2,4].map(d=>({d,s:"18:00",e:"19:15",sub:"Yin Yoga"}))]}]},
+  {id:"yogaschool-noord",n:"Yogaschool Noord",a:"Nachtegaalstraat",ar:"Noord",b:11,c:7,km:3.5,u:true,un:"Essential/Classic",
+   acts:[{t:"yoga",sl:[
+     {d:1,s:"20:15",e:"21:15",sub:"Yin Yoga"},
+     {d:2,s:"07:45",e:"08:30",sub:"Wake up Pilates"},
+     {d:3,s:"20:45",e:"21:30",sub:"The Big Chill"},
+     {d:4,s:"20:15",e:"21:15",sub:"Yin Yoga"},
+     {d:5,s:"19:30",e:"20:45",sub:"The Big Chill"},
+     {d:0,s:"09:30",e:"10:30",sub:"Sunday Morning Flow"},
+     {d:0,s:"10:45",e:"12:00",sub:"Yin Yoga"},
+     {d:0,s:"17:00",e:"18:15",sub:"Yin Yoga"},
+   ]}]},
+  {id:"studio205",n:"Studio 205",a:"Zamenhofstraat 112",ar:"Noord",b:9,c:6,km:3.5,u:true,un:"Essential/Classic",
+   acts:[{t:"yoga",sl:[
+     {d:2,s:"18:00",e:"19:00",sub:"Aerial Yoga & Pilates (some exp.)"},
+     {d:2,s:"19:15",e:"20:15",sub:"Aerial Yoga & Pilates (beginner)"},
+   ]}]},
   // REFORMER PILATES only
   {id:"roform",n:"Roform Noord (Rocycle)",a:"Klaprozenweg 36c",ar:"Noord",b:10,c:6,km:3,u:true,un:"Essential/Classic",
    acts:[{t:"pilates",sl:[
@@ -106,13 +116,21 @@ const SEED=[
      {d:6,s:"08:00",e:"11:00",sub:"Banenzwemmen"},{d:0,s:"10:00",e:"17:00",sub:"Banenzwemmen"}]}]},
   {id:"fashion-hotel",n:"Fashion Hotel Wellness",a:"Hendrikje Stoffelsstraat 1",ar:"West",b:23,c:16,km:10,u:true,un:"Check USC app",
    acts:[{t:"wellness",sl:[0,1,2,3,4,5,6].map(d=>({d,s:"10:00",e:"22:00",sub:"Sauna & Wellness"}))}]},
+  {id:"badhus",n:"Badhus",a:"Papaverhoek 31",ar:"Noord",b:13,c:8,km:4,u:true,un:"Check USC app",
+   acts:[{t:"wellness",sl:[
+     {d:3,s:"09:00",e:"21:00",sub:"Sauna"},
+     {d:4,s:"09:00",e:"21:00",sub:"Sauna"},
+     {d:5,s:"09:00",e:"21:00",sub:"Sauna"},
+     {d:6,s:"09:00",e:"21:00",sub:"Sauna"},
+     {d:0,s:"09:00",e:"21:00",sub:"Sauna"},
+   ]}]},
 ];
 
 const t2m=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
 const dn=()=>new Date().getDay();const mn=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const mk=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
-function sG(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}catch{return null}}
-function sS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.error(e)}}
+async function sG(k){try{const r=await window.storage.get(k);return r?JSON.parse(r.value):null}catch{return null}}
+async function sS(k,v){try{await window.storage.set(k,JSON.stringify(v))}catch(e){console.error(e)}}
 const F=`'DM Sans',system-ui,sans-serif`;
 const bdg=(bg,tx,bdr)=>({display:"inline-flex",alignItems:"center",padding:"2px 7px",borderRadius:20,fontSize:10,fontWeight:700,background:bg,color:tx,border:bdr?`1px solid ${bdr}`:"none",gap:2,lineHeight:"16px"});
 
@@ -129,7 +147,7 @@ export default function App(){
   const[qSel,setQSel]=useState("");
   const nowRef=useRef(null);
 
-  useEffect(()=>{const c=sG("sp8:ci"),p=sG("sp8:pl");if(c)setCis(c);if(p)setPlan(p);setRdy(true)},[]);
+  useEffect(()=>{(async()=>{const[c,p]=await Promise.all([sG("sp8:ci"),sG("sp8:pl")]);if(c)setCis(c);if(p)setPlan(p);setRdy(true)})()},[]);
   useEffect(()=>{const i=setInterval(()=>setClk(mn()),60000);return()=>clearInterval(i)},[]);
   useEffect(()=>{if(rdy)sS("sp8:ci",cis)},[cis,rdy]);
   useEffect(()=>{if(rdy)sS("sp8:pl",plan)},[plan,rdy]);
